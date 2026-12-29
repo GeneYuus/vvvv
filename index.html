@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' data:; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self';"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vault — Dispensary Stash &amp; Dosage Registry</title>
+    <meta name="description" content="Offline-capable apothecary inventory and dosage logger PWA with savable functionality, Material You design, and standalone HTML export." />
+    <meta property="og:title" content="Vault — Dispensary Stash &amp; Dosage Registry" />
+    <meta property="og:description" content="Offline-capable apothecary inventory and dosage logger PWA with savable functionality, Material You design, and standalone HTML export." />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#030806" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Vault" />
+    <link rel="icon" type="image/svg+xml" href="/pwa-192x192.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    <script>
+      (function () {
+        try {
+          var docEl = document.documentElement;
+          if (docEl) {
+            var searchStr = window.location ? window.location.search || '' : '';
+            var ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+            var isApkRuntime = !!(
+              searchStr.indexOf('apk=1') !== -1 ||
+              window.__IS_ANDROID_APK__ ||
+              window.AndroidNativeApp ||
+              window.RescriptingAndroidBridge ||
+              window.VaultBridge
+            );
+            var isCoarseMobile =
+              isApkRuntime ||
+              /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ||
+              (typeof window.matchMedia === 'function' &&
+                window.matchMedia('(pointer: coarse)').matches &&
+                window.innerWidth < 960);
+            if (isApkRuntime) {
+              docEl.classList.add('is-android-apk');
+            }
+            docEl.classList.toggle('theme-android-m3', isCoarseMobile);
+            docEl.classList.toggle('theme-windows-fluent', !isCoarseMobile);
+          }
+        } catch (_) {}
+        var altSpaceActive = false;
+        var altSoloDownTs = 0;
+        var altSoloClean = false;
+        var altSpaceHandledOnKeyDown = false;
+        function nowMs() {
+          return typeof performance !== 'undefined' ? performance.now() : Date.now();
+        }
+        function isEditableTarget(target) {
+          if (!target || typeof target !== 'object') return false;
+          var tag = target.tagName ? String(target.tagName).toLowerCase() : '';
+          return tag === 'input' || tag === 'textarea' || tag === 'select' || !!target.isContentEditable;
+        }
+        var keysLockedOnce = false;
+        function lockKeys(target) {
+          if (keysLockedOnce || isEditableTarget(target)) return;
+          try {
+            if (navigator.keyboard && typeof navigator.keyboard.lock === 'function') {
+              keysLockedOnce = true;
+              navigator.keyboard.lock(['Space', 'AltLeft', 'AltRight']).catch(function () {
+                keysLockedOnce = false;
+              });
+            }
+          } catch (_) {
+            keysLockedOnce = false;
+          }
+        }
+        function isShortcutAllowed(isAltSpaceFamily, isCtrlK) {
+          try {
+            if (typeof localStorage !== 'undefined') {
+              var raw = localStorage.getItem('rh_desktop_shortcut_bindings_v1');
+              if (raw) {
+                var parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                  if (isAltSpaceFamily && parsed.enableAltSpaceChord === false) {
+                    return false;
+                  }
+                  if (isCtrlK && parsed.enableCtrlKChord === false) {
+                    return false;
+                  }
+                }
+              }
+            }
+          } catch (_) {}
+          return true;
+        }
+        function dispatchSpotlight(shortcutKey, forceOpen, source) {
+          var now = nowMs();
+          var nextSeq = (window.__RH_SPOTLIGHT_SEQ__ || 0) + 1;
+          window.__RH_SPOTLIGHT_SEQ__ = nextSeq;
+          window.__RH_EARLY_SPOTLIGHT_TS__ = now;
+          window.__RH_SPOTLIGHT_KEYDOWN_HANDLED_TS__ = now;
+          window.__RH_SUPPRESS_BLUR_UNTIL_TS__ = Math.max(
+            window.__RH_SUPPRESS_BLUR_UNTIL_TS__ || 0,
+            Date.now() + 1200
+          );
+          window.dispatchEvent(
+            new CustomEvent('rh-desktop-spotlight-toggle', {
+              detail: {
+                seq: nextSeq,
+                shortcutKey: shortcutKey,
+                forceOpen: !!forceOpen,
+                source: source || 'index-early-capture',
+              },
+            })
+          );
+        }
+        function onEarlyKeyDown(e) {
+          if (e && e.__rhSpotlightHandled) return;
+          var code = e.code || '';
+          var rawKey = e.key || '';
+          var lowerKey = rawKey.toLowerCase();
+          var isAltKeyOnly =
+            rawKey === 'Alt' || code === 'AltLeft' || code === 'AltRight' || e.keyCode === 18;
+          if (isAltKeyOnly && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+            if (!e.repeat && isShortcutAllowed(true, false)) {
+              var altNow = nowMs();
+              altSoloDownTs = altNow;
+              window.__RH_ALT_CHORD_ARMED_TS__ = altNow;
+              window.__RH_SUPPRESS_BLUR_UNTIL_TS__ = Math.max(
+                window.__RH_SUPPRESS_BLUR_UNTIL_TS__ || 0,
+                Date.now() + 1200
+              );
+              altSoloClean = true;
+              altSpaceHandledOnKeyDown = false;
+            }
+            return;
+          }
+          var isF19NativeBridge =
+            code === 'F19' || rawKey === 'F19' || e.keyCode === 130 || e.which === 130;
+          var isSpace =
+            code === 'Space' ||
+            rawKey === ' ' ||
+            rawKey === 'Spacebar' ||
+            rawKey === '\u00a0' ||
+            e.keyCode === 32 ||
+            e.which === 32;
+          var isK = code === 'KeyK' || lowerKey === 'k' || e.keyCode === 75 || e.which === 75;
+          var hasAlt = !!(e.altKey || (e.getModifierState && e.getModifierState('Alt')));
+          var hasCtrl = !!(e.ctrlKey || (e.getModifierState && e.getModifierState('Control')));
+          var hasMeta = !!(e.metaKey || (e.getModifierState && e.getModifierState('Meta')));
+          var isCtrlK = (hasCtrl || hasMeta) && !hasAlt && !e.shiftKey && isK && isShortcutAllowed(false, true);
+          var isNativeF19 = isF19NativeBridge && !hasCtrl && !hasMeta && isShortcutAllowed(true, false);
+          var isAltSpace = hasAlt && !hasCtrl && !hasMeta && isSpace && isShortcutAllowed(true, false);
+          var isCtrlSpace = hasCtrl && !hasAlt && !hasMeta && isSpace && isShortcutAllowed(true, false);
+          var isAltK = hasAlt && !hasCtrl && !hasMeta && isK && isShortcutAllowed(true, false);
+          if (!isSpace && !isAltKeyOnly && !isF19NativeBridge) {
+            altSoloClean = false;
+          }
+          if (isCtrlK || isNativeF19 || isAltSpace || isCtrlSpace || isAltK) {
+            altSoloClean = false;
+            altSpaceHandledOnKeyDown = true;
+            e.__rhSpotlightHandled = true;
+            window.__RH_SPOTLIGHT_KEYDOWN_HANDLED_TS__ = nowMs();
+            window.__RH_SUPPRESS_BLUR_UNTIL_TS__ = Math.max(
+              window.__RH_SUPPRESS_BLUR_UNTIL_TS__ || 0,
+              Date.now() + 1200
+            );
+            if (isAltSpace || isAltK || isNativeF19) altSpaceActive = true;
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === 'function') {
+              e.stopImmediatePropagation();
+            }
+            e.returnValue = false;
+            if (e.repeat) {
+              return false;
+            }
+            dispatchSpotlight(
+              isCtrlK
+                ? 'Ctrl+K'
+                : isNativeF19 || isAltSpace
+                ? 'Alt+Space'
+                : isCtrlSpace
+                ? 'Ctrl+Space'
+                : 'Alt+K',
+              false,
+              isNativeF19 ? 'exe-native-f19-bridge' : 'index-early-capture'
+            );
+            return false;
+          }
+        }
+        function onEarlyKeyUp(e) {
+          var code = e.code || '';
+          var rawKey = e.key || '';
+          var isSpace =
+            code === 'Space' ||
+            rawKey === ' ' ||
+            rawKey === 'Spacebar' ||
+            rawKey === '\u00a0' ||
+            e.keyCode === 32;
+          var isAlt =
+            rawKey === 'Alt' ||
+            code === 'AltLeft' ||
+            code === 'AltRight' ||
+            e.keyCode === 18;
+          var hasAlt = !!(e.altKey || (e.getModifierState && e.getModifierState('Alt')));
+          var now = nowMs();
+          var lastHandled = Math.max(
+            window.__RH_SPOTLIGHT_KEYDOWN_HANDLED_TS__ || 0,
+            window.__RH_EARLY_SPOTLIGHT_TS__ || 0
+          );
+          if (
+            isSpace &&
+            isShortcutAllowed(true, false) &&
+            !altSpaceHandledOnKeyDown &&
+            now - lastHandled > 750 &&
+            (hasAlt || (altSoloClean && now - altSoloDownTs < 1800))
+          ) {
+            altSoloClean = false;
+            altSpaceHandledOnKeyDown = true;
+            altSpaceActive = true;
+            e.__rhSpotlightHandled = true;
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === 'function') {
+              e.stopImmediatePropagation();
+            }
+            if (now - lastHandled > 220) {
+              dispatchSpotlight('Alt+Space', false, 'index-space-keyup');
+            }
+            return false;
+          }
+          if (isAlt) {
+            altSoloClean = false;
+            altSpaceHandledOnKeyDown = false;
+          }
+          if (altSpaceActive && (isAlt || isSpace)) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === 'function') {
+              e.stopImmediatePropagation();
+            }
+            e.returnValue = false;
+            if (isAlt) {
+              altSpaceActive = false;
+            }
+            return false;
+          }
+        }
+        function onWindowBlur(e) {
+          if (e && e.target && e.target !== window) return;
+          // Pass 61: Strictly disarm Alt-chord latches on window blur so Alt+Tab or OS window switches
+          // can never falsely toggle Spotlight or leave stale Alt state behind.
+          altSoloClean = false;
+          altSoloDownTs = 0;
+          altSpaceActive = false;
+          altSpaceHandledOnKeyDown = false;
+        }
+        window.addEventListener('keydown', onEarlyKeyDown, { capture: true, passive: false });
+        window.addEventListener('keyup', onEarlyKeyUp, { capture: true, passive: false });
+        window.addEventListener('blur', onWindowBlur, false);
+        window.addEventListener(
+          'pointerdown',
+          function (ev) {
+            lockKeys(ev && ev.target);
+          },
+          { capture: true, passive: true, once: true }
+        );
+      })();
+    </script>
+  </head>
+  <body class="bg-[#030806] text-[#e6e0e9] antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        if (
+          !window.location.search.includes('apk=1') &&
+          !window.__IS_ANDROID_APK__
+        ) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker
+              .register('/sw.js', { updateViaCache: 'none' })
+              .then((reg) => reg.update().catch(() => {}))
+              .catch((err) => {
+                console.log('SW registration note:', err);
+              });
+          });
+        } else {
+          navigator.serviceWorker
+            .getRegistrations()
+            .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+            .catch(() => {});
+          if ('caches' in window) {
+            caches
+              .keys()
+              .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+              .catch(() => {});
+          }
+        }
+      }
+    </script>
+  </body>
+</html>

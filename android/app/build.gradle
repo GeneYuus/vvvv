@@ -1,0 +1,110 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+def keystorePropsFile = rootProject.file("keystore.properties")
+if (!keystorePropsFile.exists()) {
+    keystorePropsFile = rootProject.file("../keystore.properties")
+}
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystoreProps.load(new FileInputStream(keystorePropsFile))
+}
+
+android {
+    namespace 'com.rescriptinghouse.apothecary'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.rescriptinghouse.apothecary"
+        minSdk 26
+        targetSdk 35
+        versionCode 300
+        versionName "3.0.0"
+
+        vectorDrawables {
+            useSupportLibrary true
+        }
+    }
+
+    signingConfigs {
+        release {
+            def ksPath = keystoreProps.getProperty("storeFile", System.getenv("KEYSTORE_FILE") ?: "../../keystore/rescripting-release.jks")
+            storeFile file(ksPath)
+            storePassword keystoreProps.getProperty("storePassword", System.getenv("KEYSTORE_PASSWORD") ?: "")
+            keyAlias keystoreProps.getProperty("keyAlias", System.getenv("KEY_ALIAS") ?: "rescripting")
+            keyPassword keystoreProps.getProperty("keyPassword", System.getenv("KEY_PASSWORD") ?: keystoreProps.getProperty("storePassword", System.getenv("KEYSTORE_PASSWORD") ?: ""))
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
+        }
+    }
+
+    buildTypes {
+        debug {
+            debuggable true
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    buildFeatures {
+        buildConfig true
+        compose true
+    }
+
+    packaging {
+        resources {
+            excludes += '/META-INF/{AL2.0,LGPL2.1,versions/9/OSGI-INF/MANIFEST.MF}'
+        }
+    }
+}
+
+dependencies {
+    // State-of-the-Art 100% Native Jetpack Compose BOM (Zero WebViews / Zero Iframes)
+    def composeBom = platform('androidx.compose:compose-bom:2025.04.01')
+    implementation composeBom
+
+    // Core AndroidX, Lifecycle Compose & Native Activity Edge-to-Edge
+    implementation 'androidx.core:core-ktx:1.16.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.9.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.9.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.9.0'
+    implementation 'androidx.activity:activity-compose:1.10.1'
+
+    // Native Scoped Storage (SAF), StrongBox/TEE Biometrics & AOT 120Hz Baseline Profiles
+    implementation 'androidx.documentfile:documentfile:1.1.0'
+    implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'androidx.profileinstaller:profileinstaller:1.4.1'
+
+    // 100% Native Jetpack Compose UI + Material 3 + Hardware AGSL Shader Runtime
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-graphics'
+    implementation 'androidx.compose.animation:animation'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-extended'
+
+    // Structured Concurrency Coroutines for Dispatchers.IO Atomic SAF Overwrites
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+
+    // CNSA 2.0 Envelope v4 Post-Quantum Cryptography (Argon2id + ECDH-P384 + ML-KEM-1024 + ML-DSA-87 + CTX AES-256-GCM + SHA-512)
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.80'
+}

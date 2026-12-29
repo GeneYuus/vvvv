@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 432" width="192" height="192">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="46%" r="68%">
+      <stop offset="0%" stop-color="#0a231b" stop-opacity="0.95"/>
+      <stop offset="60%" stop-color="#04120e" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#010504" stop-opacity="1"/>
+    </radialGradient>
+    <clipPath id="sigilFacetClip">
+      <path d="M 214 72 L 332 62 L 356 184 L 290 192 L 302 98 L 196 196 Z"/>
+      <path d="M 196 196 L 302 98 L 290 192 Z"/>
+      <path d="M 80 198 L 196 196 L 114 298 Z"/>
+      <path d="M 196 196 L 290 192 L 284 278 Z"/>
+    </clipPath>
+    <linearGradient id="sheerFrostBase" x1="12%" y1="6%" x2="88%" y2="94%">
+      <stop offset="0%" stop-color="#E6FFF5" stop-opacity="0.16"/>
+      <stop offset="48%" stop-color="#A9F2D5" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="loopFacetGlass" gradientUnits="userSpaceOnUse" x1="336" y1="66" x2="196" y2="196">
+      <stop offset="0%" stop-color="#E6FFF5" stop-opacity="0.52"/>
+      <stop offset="48%" stop-color="#A9F2D5" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="apexFacetGlass" gradientUnits="userSpaceOnUse" x1="302" y1="98" x2="196" y2="196">
+      <stop offset="0%" stop-color="#E6FFF5" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#A9F2D5" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0.38"/>
+    </linearGradient>
+    <linearGradient id="leftWingFacetGlass" gradientUnits="userSpaceOnUse" x1="88" y1="248" x2="196" y2="196">
+      <stop offset="0%" stop-color="#E6FFF5" stop-opacity="0.50"/>
+      <stop offset="50%" stop-color="#A9F2D5" stop-opacity="0.41"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="rightWingFacetGlass" gradientUnits="userSpaceOnUse" x1="284" y1="278" x2="196" y2="196">
+      <stop offset="0%" stop-color="#E6FFF5" stop-opacity="0.48"/>
+      <stop offset="50%" stop-color="#A9F2D5" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="fresnelCausticRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A9F2D5" stop-opacity="1"/>
+      <stop offset="48%" stop-color="#6EE7B7" stop-opacity="1"/>
+      <stop offset="82%" stop-color="#34D399" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#A9F2D5" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="432" height="432" rx="96" fill="url(#bgGlow)"/>
+
+  <g clip-path="url(#sigilFacetClip)">
+    <rect width="432" height="432" fill="url(#sheerFrostBase)"/>
+  </g>
+
+  <path d="M 214 72 L 332 62 L 356 184 L 290 192 L 302 98 L 196 196 Z" fill="url(#loopFacetGlass)"/>
+  <path d="M 196 196 L 302 98 L 290 192 Z" fill="url(#apexFacetGlass)"/>
+  <path d="M 80 198 L 196 196 L 114 298 Z" fill="url(#leftWingFacetGlass)"/>
+  <path d="M 196 196 L 290 192 L 284 278 Z" fill="url(#rightWingFacetGlass)"/>
+
+  <path
+    d="M 184 378 L 196 196 L 214 72 L 332 62 L 356 184 L 290 192 L 196 196 L 80 198 L 114 298 L 196 196 L 302 98 L 290 192 L 284 278 L 196 196 L 124 134"
+    fill="none"
+    stroke="#6EE7B7"
+    stroke-opacity="0.34"
+    stroke-width="4.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <path
+    d="M 184 378 L 196 196 L 214 72 L 332 62 L 356 184 L 290 192 L 196 196 L 80 198 L 114 298 L 196 196 L 302 98 L 290 192 L 284 278 L 196 196 L 124 134"
+    fill="none"
+    stroke="url(#fresnelCausticRim)"
+    stroke-width="3.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <path
+    d="M 214 72 L 332 62 M 80 198 L 196 196 L 290 192 L 356 184 M 114 298 L 196 196 L 302 98 M 124 134 L 196 196 L 284 278 M 214 72 L 196 196 L 184 378"
+    fill="none"
+    stroke="#A9F2D5"
+    stroke-opacity="0.88"
+    stroke-width="2.0"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <path d="M 196 191.5 L 200.5 196 L 196 200.5 L 191.5 196 Z" fill="#A9F2D5" fill-opacity="0.88"/>
+</svg>

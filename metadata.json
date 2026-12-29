@@ -1,0 +1,6 @@
+{
+  "name": "Apothecary Tracker",
+  "description": "Offline-capable apothecary inventory and dosage logger PWA with savable functionality, Material You design, and standalone HTML export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
